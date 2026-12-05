@@ -1,0 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+const require = createRequire(path.resolve("package.json"));
+const postcss = require("postcss");
+const tailwind = require("@tailwindcss/postcss");
+const from = path.resolve("src/app/globals.css");
+const css = fs.readFileSync(from, "utf8");
+const out = await postcss([tailwind({ base: path.resolve(".") })]).process(css, { from });
+fs.writeFileSync("demo/dist/app.css", out.css);
+console.log("css", out.css.length);
