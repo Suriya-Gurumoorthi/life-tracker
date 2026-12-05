@@ -40,12 +40,12 @@ export async function getMessages(userId: string, conversationId: string): Promi
 async function offlineAnswer(userId: string, reason: string): Promise<string> {
   const o = await getOverview(userId);
   const s = o.safeToSpend;
-  const top = o.categories.slice(0, 3).map((c) => `${c.name} ${formatMoney(c.spentMinor)}`).join(", ");
+  const top = o.categories.slice(0, 3).map((c) => `${c.name} ${formatMoney(Math.round(c.spentMinor / 100) * 100)}`).join(", ");
   return [
     reason,
     "",
-    `Here is where you stand: you can spend **${formatMoney(Math.max(0, s.safeTodayMinor))}** today and stay on track until payday on ${o.cycle.end} (${s.daysLeft} days).`,
-    `This cycle you have spent ${formatMoney(o.cycleSpendMinor)}${top ? `, mostly on ${top}` : ""}.`,
+    `Here is where you stand: you can spend **${formatMoney(Math.max(0, s.safeTodayMinor))}** today and stay on track until payday on ${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long" }).format(new Date(`${o.cycle.end}T12:00:00`))} (${s.daysLeft} days).`,
+    `This cycle you have spent ${formatMoney(Math.round(o.cycleSpendMinor / 100) * 100)}${top ? `, mostly on ${top}` : ""}.`,
   ].join("\n");
 }
 

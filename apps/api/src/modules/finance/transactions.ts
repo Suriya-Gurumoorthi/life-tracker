@@ -249,7 +249,8 @@ export async function quickAdd(userId: string, text: string, preview: boolean): 
   const categories = await listCategories(userId);
   let parse = parseQuickAdd(text, today, accounts.map((a) => ({ id: a.id, name: a.name, kind: a.kind, aliases: a.aliases })));
 
-  if (ai.configured) {
+  // Live preview stays on the instant rules parser; the AI refines only on save.
+  if (ai.configured && !preview) {
     try {
       const r = await ai.json(
         "finance.quick_add",
