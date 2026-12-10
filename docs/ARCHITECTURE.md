@@ -16,7 +16,7 @@ Browser ──> Next.js (apps/web) ──/api/* rewrite──> Hono (apps/api) �
                                                      └──> AIClient (packages/ai) ──> Atlara / OpenAI / Gemini / Anthropic
 ```
 
-The web app calls `/api/...` on its own origin, and Next rewrites those calls to the API. Auth cookies are first-party and there is no CORS. Signed-in pages are guarded once, in the server layout `app/(app)/layout.tsx`. It reads `/api/me` with the request cookie and redirects to sign-in or onboarding.
+The web app calls `/api/...` on its own origin, and a catch-all route handler (`app/api/[...path]/route.ts`) forwards them to the API, adding the Space token in production. Auth cookies are first-party and there is no CORS. Signed-in pages are guarded once, in the server layout `app/(app)/layout.tsx`. It reads `/api/me` with the request cookie and redirects to sign-in or onboarding.
 
 ## Modules
 

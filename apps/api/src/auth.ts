@@ -18,6 +18,8 @@ export const auth = betterAuth({
   socialProviders: googleEnabled ? { google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET! } } : {},
   session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24, cookieCache: { enabled: true, maxAge: 300 } },
   rateLimit: { enabled: env.NODE_ENV === "production", window: 60, max: 100 },
+  // Behind the web app's /api proxy the real client IP arrives as x-client-ip.
+  advanced: { ipAddress: { ipAddressHeaders: ["x-client-ip", "x-forwarded-for"] } },
   databaseHooks: {
     user: {
       create: {

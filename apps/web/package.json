@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "demo:build": "node demo/build.mjs && node demo/build-css.mjs"
+    "demo:build": "node demo/build.mjs && node demo/build-css.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@life/core": "workspace:*",
@@ -38,13 +41,15 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "esbuild": "0.25.12",
+    "esbuild": "0.27.7",
     "postcss": "8.5.34",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.172.1"
   }
 }

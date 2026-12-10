@@ -77,4 +77,37 @@ Create OAuth credentials, add `http://localhost:3000/api/auth/callback/google` a
 | `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema` |
 | `pnpm db:migrate` | Apply migrations |
 
+## Deploy
+
+```
+Browser ──► Cloudflare Worker (Next.js via OpenNext) ──/api/*──► Hugging Face Space (API, private) ──► Neon Postgres
+```
+
+The browser only talks to the Worker. Its `/api/*` route (`apps/web/src/app/api/[...path]/route.ts`) forwards to the Space and adds the Space read token, so auth cookies stay first-party and the Space can stay private. Postgres lives on Neon because a free Space's disk is wiped on every restart.
+
+**1. Database (Neon).** Create a project and copy the direct connection string (Connect → turn "Connection pooling" off; migrations need a direct connection). It ends in `?sslmode=require`.
+
+**2. API (Hugging Face Space).** With a *write* token:
+
+```bash
+NODE_USE_ENV_PROXY=1 HF_TOKEN=hf_... node scripts/deploy-space.mjs <you>/life-tracker-api --init-secrets
+```
+
+This creates a private Docker Space, uploads the API and stores a fresh `BETTER_AUTH_SECRET`. Then in the Space's Settings → Variables and secrets add the secret `DATABASE_URL` (the Neon string) and, optionally, `AI_API_KEY`. Migrations run each time the Space starts. Later deploys: run the same command without `--init-secrets`.
+
+**3. Web (Cloudflare Workers).** Set `API_URL` in `apps/web/wrangler.jsonc` to the URL the script printed (`https://<you>-life-tracker-api.hf.space`), then:
+
+```bash
+cd apps/web
+npx wrangler login              # or CLOUDFLARE_API_TOKEN with "Edit Cloudflare Workers"
+npx wrangler secret put SPACE_TOKEN   # a Hugging Face *read* token
+pnpm cf:deploy
+```
+
+**4. Link them.** Set the Space's `APP_URL` variable to the Worker URL (`https://life-tracker.<subdomain>.workers.dev` or your domain): rerun the step 2 command with `--app-url <url>`, or edit it in the Space settings. For Google sign-in, add `<APP_URL>/api/auth/callback/google` as a redirect URI and the two Google secrets to the Space.
+
+Free Spaces sleep after 48 hours without traffic; the first request after that takes about a minute while it wakes.
+
+`pnpm cf:preview` (in `apps/web`) runs the Worker locally; put `API_URL=http://localhost:4000` in `apps/web/.dev.vars`.
+
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, how to add a life module, and how to switch AI providers.

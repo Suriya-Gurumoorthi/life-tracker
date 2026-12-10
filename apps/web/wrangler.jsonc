@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "life-tracker",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": {
+    // Set to your Space's direct URL, e.g. https://<user>-life-tracker-api.hf.space
+    "API_URL": "https://REPLACE-ME.hf.space"
+  }
+  // Secret (wrangler secret put SPACE_TOKEN): a Hugging Face read token for the private Space.
+}
