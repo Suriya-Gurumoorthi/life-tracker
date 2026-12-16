@@ -8,7 +8,6 @@
   "observability": { "enabled": true },
   // Runtime settings live in the dashboard (Worker → Settings → Variables and Secrets),
   // and deploys keep them:
-  //   API_URL      text    https://<hf-user>-life-tracker-api.hf.space
-  //   SPACE_TOKEN  secret  Hugging Face token with Read role (the Space is private)
+  //   API_URL      text    https://<service>.onrender.com
   "keep_vars": true
 }

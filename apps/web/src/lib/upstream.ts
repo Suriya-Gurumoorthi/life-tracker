@@ -1,8 +1,7 @@
 /**
  * Where the web app finds the API, and the headers every call to it carries.
- * Locally the API runs beside Next. In production it runs in a private
- * Hugging Face Space, reached with a read token (SPACE_TOKEN) that never
- * leaves the server.
+ * Locally the API runs beside Next. In production it runs on Render. An
+ * optional bearer token (SPACE_TOKEN) is added server-side if set.
  */
 export const API_URL = (process.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "");
 

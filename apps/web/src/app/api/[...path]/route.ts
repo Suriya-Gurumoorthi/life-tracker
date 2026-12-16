@@ -3,7 +3,7 @@ import { API_URL, upstreamHeaders } from "@/lib/upstream";
 
 /**
  * Same-origin proxy for the API: the browser only ever talks to this app, so
- * auth cookies stay first-party, and the Space token is added here on the server.
+ * auth cookies stay first-party, and any upstream token is added here on the server.
  */
 const DROP_REQUEST = ["host", "connection", "content-length", "authorization", "accept-encoding"];
 const DROP_RESPONSE = ["content-encoding", "content-length", "transfer-encoding", "connection", "set-cookie"];

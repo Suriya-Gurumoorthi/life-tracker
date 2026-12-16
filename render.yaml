@@ -1,0 +1,24 @@
+# Render Blueprint for the API (free plan). Dashboard: New → Blueprint → pick this repo.
+# Secrets marked sync:false are asked for once, in the dashboard.
+services:
+  - type: web
+    name: life-tracker-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: "10000"
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false

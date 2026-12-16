@@ -11,7 +11,6 @@ playwright-report
 test-results
 *.tsbuildinfo
 apps/web/demo/dist/
-.space-build/
 .open-next/
 .wrangler/
 .dev.vars

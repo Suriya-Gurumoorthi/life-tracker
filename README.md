@@ -80,19 +80,16 @@ Create OAuth credentials, add `http://localhost:3000/api/auth/callback/google` a
 ## Deploy
 
 ```
-Browser ──► Cloudflare Worker (Next.js via OpenNext) ──/api/*──► Hugging Face Space (API, private) ──► Neon Postgres
+Browser ──► Cloudflare Worker (Next.js via OpenNext) ──/api/*──► Render (API, free) ──► Neon Postgres
 ```
 
-The browser only talks to the Worker. Its `/api/*` route (`apps/web/src/app/api/[...path]/route.ts`) forwards to the Space and adds the Space read token, so auth cookies stay first-party and the Space can stay private. Postgres lives on Neon because a free Space's disk is wiped on every restart.
+The browser only talks to the Worker. Its `/api/*` route (`apps/web/src/app/api/[...path]/route.ts`) forwards to the API, so auth cookies stay first-party. Postgres lives on Neon because a free Render service's disk is wiped on every restart and Render's free Postgres expires after 30 days. A free Render service sleeps after 15 minutes idle; the first request afterwards takes about a minute.
 
-Everything below is done in a browser; GitHub Actions and Cloudflare's Git integration do the deploys.
+Everything below is done in a browser; Render's and Cloudflare's Git integrations do the deploys.
 
 **1. Database (Neon).** In your project: Connect → turn "Connection pooling" off → copy the connection string (it ends in `?sslmode=require`). Migrations need this direct connection.
 
-**2. API (Hugging Face Space), via GitHub Actions.**
-- Create a Hugging Face token with the **Write** role. In the GitHub repo, Settings → Secrets and variables → Actions: add the secret `HF_TOKEN` and the variable `HF_SPACE` = `<hf-username>/life-tracker-api`.
-- Actions → "Deploy API to Hugging Face" → Run workflow, ticking **init_secrets**. This creates the private Space, uploads the API and stores a fresh `BETTER_AUTH_SECRET`. Later pushes to `main` redeploy on their own.
-- On the Space: Settings → Variables and secrets → New secret `DATABASE_URL` = the Neon string (optionally `AI_API_KEY` too). The Space restarts, runs migrations and serves `https://<hf-username>-life-tracker-api.hf.space`.
+**2. API (Render), via Blueprint.** Render dashboard → New → Blueprint → pick this repo (`render.yaml`). When asked, enter `DATABASE_URL` (the Neon string); leave `APP_URL` for now (put any `https://` URL) and `AI_API_KEY` optional. `BETTER_AUTH_SECRET` is generated for you. The service builds `deploy/render/Dockerfile`, runs migrations and serves `https://life-tracker-api-<id>.onrender.com`. Later pushes to `main` redeploy on their own.
 
 **3. Web (Cloudflare Workers), via Git integration.** Workers & Pages → Create → Import a repository → this repo, then:
 
@@ -104,14 +101,6 @@ Everything below is done in a browser; GitHub Actions and Cloudflare's Git integ
 | Deploy command | `cd apps/web && npx opennextjs-cloudflare deploy` |
 | Build variable | `NODE_VERSION` = `22` |
 
-After the first deploy, on the Worker: Settings → Variables and Secrets → add text `API_URL` = the Space URL and secret `SPACE_TOKEN` = a Hugging Face token with the **Read** role. Deploys keep these (`keep_vars`).
+After the first deploy, on the Worker: Settings → Variables and Secrets → add text `API_URL` = the Render URL. Deploys keep it (`keep_vars`). (`SPACE_TOKEN` is only needed if you put the API behind a bearer token.)
 
-**4. Link them.** Copy the Worker URL (`https://life-tracker.<subdomain>.workers.dev`) into the Space's `APP_URL` variable (Space settings, or rerun the workflow with `app_url`). Sign-up uses email and password; Google sign-in stays off until you add `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` to the Space and `<APP_URL>/api/auth/callback/google` as the redirect URI.
-
-From a terminal instead: `HF_TOKEN=... node scripts/deploy-space.mjs <hf-user>/life-tracker-api --init-secrets` for the API, and `pnpm cf:deploy` in `apps/web` after `npx wrangler login` for the web.
-
-Free Spaces sleep after 48 hours without traffic; the first request after that takes about a minute while it wakes.
-
-`pnpm cf:preview` (in `apps/web`) runs the Worker locally; put `API_URL=http://localhost:4000` in `apps/web/.dev.vars`.
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, how to add a life module, and how to switch AI providers.
+**4. Link them.** Copy the Worker URL (`https://life-tracker.<subdomain>.workers.dev`) into the Render service's `APP_URL` environment variable. Sign-up uses email and password; Google sign-in stays off until you add `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` to the service and `<APP_URL>/api/auth/callback/google` as the redirect URI.
