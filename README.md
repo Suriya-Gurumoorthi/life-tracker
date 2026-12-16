@@ -85,26 +85,30 @@ Browser ──► Cloudflare Worker (Next.js via OpenNext) ──/api/*──►
 
 The browser only talks to the Worker. Its `/api/*` route (`apps/web/src/app/api/[...path]/route.ts`) forwards to the Space and adds the Space read token, so auth cookies stay first-party and the Space can stay private. Postgres lives on Neon because a free Space's disk is wiped on every restart.
 
-**1. Database (Neon).** Create a project and copy the direct connection string (Connect → turn "Connection pooling" off; migrations need a direct connection). It ends in `?sslmode=require`.
+Everything below is done in a browser; GitHub Actions and Cloudflare's Git integration do the deploys.
 
-**2. API (Hugging Face Space).** With a *write* token:
+**1. Database (Neon).** In your project: Connect → turn "Connection pooling" off → copy the connection string (it ends in `?sslmode=require`). Migrations need this direct connection.
 
-```bash
-NODE_USE_ENV_PROXY=1 HF_TOKEN=hf_... node scripts/deploy-space.mjs <you>/life-tracker-api --init-secrets
-```
+**2. API (Hugging Face Space), via GitHub Actions.**
+- Create a Hugging Face token with the **Write** role. In the GitHub repo, Settings → Secrets and variables → Actions: add the secret `HF_TOKEN` and the variable `HF_SPACE` = `<hf-username>/life-tracker-api`.
+- Actions → "Deploy API to Hugging Face" → Run workflow, ticking **init_secrets**. This creates the private Space, uploads the API and stores a fresh `BETTER_AUTH_SECRET`. Later pushes to `main` redeploy on their own.
+- On the Space: Settings → Variables and secrets → New secret `DATABASE_URL` = the Neon string (optionally `AI_API_KEY` too). The Space restarts, runs migrations and serves `https://<hf-username>-life-tracker-api.hf.space`.
 
-This creates a private Docker Space, uploads the API and stores a fresh `BETTER_AUTH_SECRET`. Then in the Space's Settings → Variables and secrets add the secret `DATABASE_URL` (the Neon string) and, optionally, `AI_API_KEY`. Migrations run each time the Space starts. Later deploys: run the same command without `--init-secrets`.
+**3. Web (Cloudflare Workers), via Git integration.** Workers & Pages → Create → Import a repository → this repo, then:
 
-**3. Web (Cloudflare Workers).** Set `API_URL` in `apps/web/wrangler.jsonc` to the URL the script printed (`https://<you>-life-tracker-api.hf.space`), then:
+| Setting | Value |
+| --- | --- |
+| Project name | `life-tracker` (must match `name` in `apps/web/wrangler.jsonc`) |
+| Root directory | `/` |
+| Build command | `pnpm --filter @life/web cf:build` |
+| Deploy command | `cd apps/web && npx opennextjs-cloudflare deploy` |
+| Build variable | `NODE_VERSION` = `22` |
 
-```bash
-cd apps/web
-npx wrangler login              # or CLOUDFLARE_API_TOKEN with "Edit Cloudflare Workers"
-npx wrangler secret put SPACE_TOKEN   # a Hugging Face *read* token
-pnpm cf:deploy
-```
+After the first deploy, on the Worker: Settings → Variables and Secrets → add text `API_URL` = the Space URL and secret `SPACE_TOKEN` = a Hugging Face token with the **Read** role. Deploys keep these (`keep_vars`).
 
-**4. Link them.** Set the Space's `APP_URL` variable to the Worker URL (`https://life-tracker.<subdomain>.workers.dev` or your domain): rerun the step 2 command with `--app-url <url>`, or edit it in the Space settings. For Google sign-in, add `<APP_URL>/api/auth/callback/google` as a redirect URI and the two Google secrets to the Space.
+**4. Link them.** Copy the Worker URL (`https://life-tracker.<subdomain>.workers.dev`) into the Space's `APP_URL` variable (Space settings, or rerun the workflow with `app_url`). Sign-up uses email and password; Google sign-in stays off until you add `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` to the Space and `<APP_URL>/api/auth/callback/google` as the redirect URI.
+
+From a terminal instead: `HF_TOKEN=... node scripts/deploy-space.mjs <hf-user>/life-tracker-api --init-secrets` for the API, and `pnpm cf:deploy` in `apps/web` after `npx wrangler login` for the web.
 
 Free Spaces sleep after 48 hours without traffic; the first request after that takes about a minute while it wakes.
 

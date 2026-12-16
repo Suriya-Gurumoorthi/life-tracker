@@ -18,7 +18,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const HF = "https://huggingface.co";
+const HF = process.env.HF_ENDPOINT ?? "https://huggingface.co";
 const token = process.env.HF_TOKEN;
 const [repo, ...rest] = process.argv.slice(2);
 const flag = (name) => rest.includes(name);

@@ -1,0 +1,41 @@
+# Deploys the API to the Hugging Face Space on every push to main that touches it.
+# Repo settings → Secrets and variables → Actions:
+#   secret   HF_TOKEN  (Hugging Face token with Write role)
+#   variable HF_SPACE  (e.g. your-hf-username/life-tracker-api)
+name: Deploy API to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/api/**", "packages/**", "deploy/hf-space/**", "pnpm-lock.yaml", "scripts/*space*"]
+  workflow_dispatch:
+    inputs:
+      init_secrets:
+        description: "First deploy: generate and store BETTER_AUTH_SECRET (signs everyone out if run again)"
+        type: boolean
+        default: false
+      app_url:
+        description: "Web app URL to store as APP_URL (e.g. https://life-tracker.you.workers.dev)"
+        type: string
+        default: ""
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.HF_SPACE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          INIT_SECRETS: ${{ inputs.init_secrets }}
+          APP_URL: ${{ inputs.app_url }}
+        run: |
+          args=("$HF_SPACE")
+          [ "$INIT_SECRETS" = "true" ] && args+=(--init-secrets)
+          [ -n "$APP_URL" ] && args+=(--app-url "$APP_URL")
+          node scripts/deploy-space.mjs "${args[@]}"

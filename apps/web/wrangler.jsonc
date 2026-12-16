@@ -6,9 +6,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  "vars": {
-    // Set to your Space's direct URL, e.g. https://<user>-life-tracker-api.hf.space
-    "API_URL": "https://REPLACE-ME.hf.space"
-  }
-  // Secret (wrangler secret put SPACE_TOKEN): a Hugging Face read token for the private Space.
+  // Runtime settings live in the dashboard (Worker → Settings → Variables and Secrets),
+  // and deploys keep them:
+  //   API_URL      text    https://<hf-user>-life-tracker-api.hf.space
+  //   SPACE_TOKEN  secret  Hugging Face token with Read role (the Space is private)
+  "keep_vars": true
 }
