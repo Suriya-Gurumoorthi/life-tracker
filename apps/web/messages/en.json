@@ -119,7 +119,38 @@
     "haveAccount": "Already have an account?",
     "createOne": "Create an account",
     "signInLink": "Sign in",
-    "privacy": "Your data is yours. Export or delete it any time."
+    "privacy": "Your data is yours. Export or delete it any time.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "strength": {
+      "1": "Too short",
+      "2": "Good",
+      "3": "Strong"
+    },
+    "strengthLabel": "Password strength",
+    "googleUnavailable": "Google sign-in isn't set up on this server yet.",
+    "googleRedirecting": "Opening Google…",
+    "signingIn": "Signing in…",
+    "creating": "Creating your account…",
+    "namePlaceholder": "Asha Rao",
+    "errors": {
+      "USER_ALREADY_EXISTS": "An account with this email already exists.",
+      "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account with this email already exists.",
+      "INVALID_EMAIL_OR_PASSWORD": "That email and password don't match.",
+      "INVALID_EMAIL": "That doesn't look like a valid email address.",
+      "INVALID_PASSWORD": "That password isn't right.",
+      "PASSWORD_TOO_SHORT": "Use at least 8 characters for your password.",
+      "generic": "Something went wrong. Please try again.",
+      "network": "Couldn't reach the server. Check your connection and try again."
+    },
+    "oauthErrors": {
+      "access_denied": "Google sign-in was cancelled. You can try again or use your email.",
+      "account_not_linked": "An account with this email already exists. Sign in with your password instead.",
+      "email_not_found": "Google didn't share an email address, so we couldn't sign you in.",
+      "generic": "Google sign-in didn't work. Please try again or use your email."
+    },
+    "existingAccount": "Sign in instead",
+    "noAccountForEmail": "Create an account"
   },
   "onboarding": {
     "step": "Step {n} of {total}",

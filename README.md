@@ -64,7 +64,11 @@ Restart the API. Without a key, everything still works: quick add uses the rules
 
 ### Google sign-in
 
-Create OAuth credentials, add `http://localhost:3000/api/auth/callback/google` as a redirect URI, and set `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials) create an **OAuth client ID** of type *Web application* (configure the consent screen first; while it is in *Testing*, add yourself under *Test users*).
+2. Add **Authorized redirect URIs**: `http://localhost:3000/api/auth/callback/google` for local, and `<your Worker URL>/api/auth/callback/google` for production. The host must match `APP_URL` exactly.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the API (`.env` locally, the Render service in production) and restart it.
+
+The "Continue with Google" button is disabled, with a short note, until both are set (the web app asks the API via `GET /api/auth-config`). A new Google user lands on onboarding; a returning one goes where they were headed. If someone signed up with an email and password and later tries Google with the same email, Better Auth's default account-linking rules may refuse to merge them (the password account's email is unverified); the sign-in screen then asks them to use their password. This path is handled in the UI but has not been exercised against a real Google account.
 
 ## Scripts
 

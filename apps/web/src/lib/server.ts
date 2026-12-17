@@ -15,3 +15,15 @@ export async function getMe(): Promise<MeDTO | null> {
     return null;
   }
 }
+
+/** Which login methods the API has configured. Public, so it works while signed out. Defaults to email-only. */
+export async function getAuthConfig(): Promise<{ google: boolean }> {
+  try {
+    const res = await fetch(`${API_URL}/api/auth-config`, { headers: upstreamHeaders(), cache: "no-store" });
+    if (!res.ok) return { google: false };
+    const body = (await res.json()) as { google?: boolean };
+    return { google: Boolean(body.google) };
+  } catch {
+    return { google: false };
+  }
+}
