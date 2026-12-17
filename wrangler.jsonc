@@ -1,0 +1,14 @@
+{
+  // Root-level copy of apps/web/wrangler.jsonc, with paths pointing into apps/web.
+  // Cloudflare's non-production deploy step runs `npx wrangler preview` from the repo root
+  // (Root directory is `/`), where it would otherwise find no config. Keep the two in sync.
+  "$schema": "apps/web/node_modules/wrangler/config-schema.json",
+  "name": "life-tracker",
+  "main": "apps/web/.open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "apps/web/.open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "keep_vars": true,
+  "previews": {}
+}

@@ -102,13 +102,24 @@ export const settingsUpdate = z.object({
   currency: z.string().length(3).optional(),
 });
 
+export const INCOME_TYPES = ["salaried", "freelance", "business", "student", "other"] as const;
+export const FOCUS_AREAS = ["safe_to_spend", "stop_overspending", "save_goal", "bills", "debt", "net_worth"] as const;
+export const LOG_STYLES = ["quick", "import", "both"] as const;
+
 export const onboardingComplete = z.object({
   paydayOfMonth: z.number().int().min(1).max(31),
+  incomeType: z.enum(INCOME_TYPES).optional(),
   monthlyIncomeMinor: z.number().int().nonnegative().optional(),
+  /** Rent, EMIs and other fixed monthly costs. */
+  fixedCostsMinor: z.number().int().nonnegative().optional(),
   bufferMinor: z.number().int().nonnegative().default(0),
+  focus: z.array(z.enum(FOCUS_AREAS)).max(6).default([]),
+  goal: goalCreate.optional(),
+  logStyle: z.enum(LOG_STYLES).optional(),
   accounts: z.array(accountCreate).max(20).default([]),
   loadDemoData: z.boolean().default(false),
 });
+export type OnboardingComplete = z.infer<typeof onboardingComplete>;
 
 export const importCommit = z.object({
   uploadId: z.string(),
