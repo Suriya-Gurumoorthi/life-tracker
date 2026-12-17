@@ -1,0 +1,1 @@
+ALTER TABLE "user_settings" ADD COLUMN "profile" jsonb DEFAULT '{}'::jsonb NOT NULL;

@@ -176,6 +176,6 @@ export interface MeDTO {
   name: string;
   email: string;
   image: string | null;
-  settings: { paydayOfMonth: number; bufferMinor: number; timeZone: string; locale: string; currency: string; onboarded: boolean };
+  settings: { paydayOfMonth: number; bufferMinor: number; timeZone: string; locale: string; currency: string; onboarded: boolean; profile: Record<string, unknown> };
   ai: { provider: string; configured: boolean };
 }
