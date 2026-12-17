@@ -100,6 +100,7 @@ Everything below is done in a browser; Render's and Cloudflare's Git integration
 | Build command | `pnpm --filter @life/web cf:build` |
 | Deploy command | `cd apps/web && npx opennextjs-cloudflare deploy` |
 | Build variable | `NODE_VERSION` = `22` |
+| Preview command (Builds → Previews Base, for PR branches) | `cd apps/web && npx wrangler preview` |
 
 After the first deploy, on the Worker: Settings → Variables and Secrets → add text `API_URL` = the Render URL. Deploys keep it (`keep_vars`). (`SPACE_TOKEN` is only needed if you put the API behind a bearer token.)
 
