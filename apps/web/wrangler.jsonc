@@ -9,5 +9,8 @@
   // Runtime settings live in the dashboard (Worker → Settings → Variables and Secrets),
   // and deploys keep them:
   //   API_URL      text    https://<service>.onrender.com
-  "keep_vars": true
+  "keep_vars": true,
+  // Required by `wrangler preview`, which Cloudflare runs for non-production branches (PRs).
+  // Assets, compatibility settings and migrations stay at the top level.
+  "previews": {}
 }
