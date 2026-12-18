@@ -170,3 +170,12 @@ describe("habit quick add", () => {
     expect(parseHabitQuickAdd("salary 85000", habits, TODAY)).toBeNull();
   });
 });
+
+describe("habit update schema", () => {
+  it("only contains what was sent (no defaults overwrite untouched fields)", async () => {
+    const { habitUpdate } = await import("./schemas");
+    expect(habitUpdate.parse({ name: "Water", archived: true })).toEqual({ name: "Water", archived: true });
+    expect(habitUpdate.parse({})).toEqual({});
+    expect(habitUpdate.safeParse({ scheduleType: "days", days: [] }).success).toBe(false);
+  });
+});

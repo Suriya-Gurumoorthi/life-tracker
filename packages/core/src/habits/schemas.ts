@@ -4,22 +4,36 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 
 export const habitColor = z.enum(["orange", "green", "blue", "violet", "pink", "teal"]);
 
-const habitFields = {
+/** Field rules without defaults. Updates use these directly: a default would silently overwrite untouched fields on PATCH. */
+const base = {
   name: z.string().trim().min(1, "Give it a name").max(60),
-  icon: z.string().trim().min(1).max(30).default("flame"),
-  color: habitColor.default("orange"),
-  kind: z.enum(["check", "count"]).default("check"),
-  target: z.number().int().min(1).max(100_000).default(1),
-  unit: z.string().trim().max(20).nullable().default(null),
-  scheduleType: z.enum(["daily", "days", "weekly"]).default("daily"),
-  days: z.array(z.number().int().min(1).max(7)).max(7).default([]),
-  timesPerWeek: z.number().int().min(1).max(7).default(7),
+  icon: z.string().trim().min(1).max(30),
+  color: habitColor,
+  kind: z.enum(["check", "count"]),
+  target: z.number().int().min(1).max(100_000),
+  unit: z.string().trim().max(20).nullable(),
+  scheduleType: z.enum(["daily", "days", "weekly"]),
+  days: z.array(z.number().int().min(1).max(7)).max(7),
+  timesPerWeek: z.number().int().min(1).max(7),
   reminderTime: z
     .string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM")
-    .nullable()
-    .default(null),
-  autoSource: z.enum(["no_spend"]).nullable().default(null),
+    .nullable(),
+  autoSource: z.enum(["no_spend"]).nullable(),
+};
+
+const habitFields = {
+  name: base.name,
+  icon: base.icon.default("flame"),
+  color: base.color.default("orange"),
+  kind: base.kind.default("check"),
+  target: base.target.default(1),
+  unit: base.unit.default(null),
+  scheduleType: base.scheduleType.default("daily"),
+  days: base.days.default([]),
+  timesPerWeek: base.timesPerWeek.default(7),
+  reminderTime: base.reminderTime.default(null),
+  autoSource: base.autoSource.default(null),
 };
 
 function normalise<T extends { kind: "check" | "count"; target: number; scheduleType: "daily" | "days" | "weekly"; days: number[]; timesPerWeek: number; autoSource: "no_spend" | null; unit: string | null }>(h: T): T {
@@ -40,7 +54,8 @@ export const habitCreate = z
   .transform(normalise);
 
 export const habitUpdate = z
-  .object({ ...habitFields, archived: z.boolean() })
+  .object({ ...base, archived: z.boolean() })
+  .omit({ autoSource: true })
   .partial()
   .refine((h) => h.scheduleType !== "days" || (h.days?.length ?? 0) > 0, { path: ["days"], message: "Pick at least one day" });
 
