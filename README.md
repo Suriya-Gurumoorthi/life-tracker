@@ -1,6 +1,6 @@
 # Life Tracker
 
-One calm place for your whole life. Money comes first. Habits, medicines and health plug into the same shell later.
+One calm place for your whole life. Money and Habits are live; medicines and health plug into the same shell next.
 
 **Phase 1 (this MVP): an India-first personal finance tracker.**
 
@@ -12,6 +12,7 @@ One calm place for your whole life. Money comes first. Habits, medicines and hea
 - **Bills and subscriptions.** Detected from your transactions (weekly, monthly, quarterly, yearly), with price-change flags.
 - **Budgets, goals, accounts and net worth.** Bank, cards, cash, wallets, loans and investments (manual).
 - **Assistant.** Ask about your money; it answers from your own data through typed tools. Without an AI key it falls back to built-in summaries.
+- **Habits.** Daily, certain-weekdays or "N times a week" habits, tracked as done / not done or as a count (6 of 8 glasses). One-tap check-ins with Undo, forgiving streaks (rest days and pauses never break them), a 90-day heatmap per habit, a Today card, quick-add (`water 2`, `meditated`), in-app reminders in the bell, and a No-spend day habit that ticks itself from your transactions. The assistant can answer about them.
 - **Polish.** ⌘K command palette, light and dark themes, mobile tab bar, PWA manifest, i18n-ready (English ships), JSON/CSV export, sample data.
 
 ## Stack

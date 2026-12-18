@@ -5,6 +5,7 @@
  * Nothing is saved: a reload resets the demo.
  */
 import { formatMoney, todayIn } from "@life/core";
+import { handleHabits } from "./mock-habits";
 import {
   categoriseByKeyword,
   detectColumns,
@@ -357,8 +358,11 @@ async function handle(method: string, path: string, q: URLSearchParams, body: un
     }
     case "GET /ai/calls":
       return [];
-    default:
+    default: {
+      const habits = handleHabits(method, path, q, body, { today: TODAY, txns: () => txns, fail: (status, message) => new Fail(status, message), uid });
+      if (habits !== undefined) return habits;
       throw new Fail(404, `Not available in the demo (${method} ${path})`);
+    }
   }
 }
 

@@ -32,7 +32,7 @@ On the API side, `apps/api/src/modules/registry.ts` lists `ApiModule`s:
 | `onUserCreated(userId)` | Seeding (for finance: default categories) |
 | `exportData(userId)` | The module's part of the user's data export |
 
-**Adding a module (e.g. habits):**
+**Adding a module** (Habits was added this way; use `modules/habits` as the second example after finance):
 
 1. Flip its manifest to `active` and add navigation.
 2. Add tables in `packages/db/src/schema/habits.ts`, then run `pnpm db:generate`.
@@ -106,6 +106,19 @@ AIClient            text() · json(schema) · runTools(tools)   ← the only thi
 - **Data:** every request goes through `lib/api.ts`. Every query and mutation lives in `lib/queries.ts`, so cache keys and invalidation are in one place. Any finance mutation invalidates `["finance"]`.
 - **Shell:** `components/shell/app-shell.tsx` holds the sidebar, top bar, mobile tab bar with a centre Add button, quick add, the transaction sheet and the ⌘K palette. Shortcuts: `N` adds a transaction, `⌘K`/`Ctrl+K` opens the palette.
 - **i18n:** next-intl with cookie-based locale and no locale in URLs. Strings live in `apps/web/messages/en.json`. Adding Tamil or Hindi means adding `ta.json` or `hi.json` and listing the locale in `src/i18n/request.ts`. The API returns notification *kinds and parameters*, never text.
+
+## Habits data model
+
+- `habit`: one row per habit. `kind` is `check` (done / not done) or `count` (a number toward a daily `target`). `schedule_type` is `daily`, `days` (ISO weekdays 1 to 7 in `days`) or `weekly` (`times_per_week`). `auto_source = 'no_spend'` marks a habit that ticks itself.
+- `habit_checkin`: one row per habit per local calendar date (unique), `status` `done` or `skipped` (a rest day). Dates are the user's local date, never timestamps, so "today" is unambiguous across time zones.
+- `habit_pause`: ranges in which days are never counted as missed (`to_date` null = still paused).
+
+The rules live in `packages/core/src/habits` as pure functions with tests, and are shared by the API and the hosted demo:
+
+- A day is `done`, `partial` (a count short of target), `skipped`, `missed`, `pending` (today, still open), `off` (not scheduled), `paused`, `future` or `before` the habit started.
+- Day-based streaks: done extends, a missed day or a short count in the past resets, while rest days, pauses, unscheduled days and an unfinished today never break it. Weekly habits count consecutive weeks (Mon to Sun) that met the target; the week in progress never breaks the run.
+- The No-spend day habit is derived, not stored: every day since the first transaction with no spending (the same definition as the rest of the app) is done.
+- Check-ins that complete a day go on the timeline with the previous state, which powers the Undo toast.
 
 ## Not in this MVP (by design)
 

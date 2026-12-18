@@ -13,6 +13,8 @@ import { TransactionsView } from "@/app/(app)/finance/transactions/view";
 import { OverviewView } from "@/app/(app)/finance/view";
 import { AssistantView } from "@/app/(app)/assistant/view";
 import { SettingsView } from "@/app/(app)/settings/view";
+import { HabitDetailView } from "@/app/(app)/habits/[id]/view";
+import { HabitsView } from "@/app/(app)/habits/view";
 import { TodayView } from "@/app/(app)/today/view";
 import { Icon } from "@/components/icon";
 import { Page } from "@/components/page-header";
@@ -35,6 +37,7 @@ const ROUTES: Record<string, React.ComponentType> = {
   "/finance/goals": GoalsView,
   "/finance/subscriptions": SubscriptionsView,
   "/finance/import": ImportView,
+  "/habits": HabitsView,
   "/assistant": AssistantView,
   "/settings": SettingsView,
 };
@@ -64,7 +67,8 @@ function App() {
     return () => clearTimeout(id);
   }, []);
   const View = ROUTES[path];
-  const content = View ? <View /> : path.startsWith("/m/") ? <ComingSoon moduleKey={path.slice(3)} /> : <TodayView />;
+  const habitId = path.match(/^\/habits\/([^/]+)$/)?.[1];
+  const content = View ? <View /> : habitId ? <HabitDetailView id={habitId} /> : path.startsWith("/m/") ? <ComingSoon moduleKey={path.slice(3)} /> : <TodayView />;
   return <AppShell me={me}>{content}</AppShell>;
 }
 
