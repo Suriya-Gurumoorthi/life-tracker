@@ -10,6 +10,7 @@ import { getSettings, userClock } from "../../lib/settings";
 import { createAccount } from "../finance/accounts";
 import { loadDemoData } from "../finance/demo";
 import { getOverview } from "../finance/overview";
+import { habitNotifications, loadHabitDemo } from "../habits";
 import { API_MODULES } from "../registry";
 import type { AppEnv } from "../types";
 import { chat, deleteConversation, getMessages, listConversations } from "./assistant";
@@ -53,7 +54,10 @@ export const coreRoutes = new Hono<AppEnv>()
     await getSettings(u.id);
     await db.update(schema.userSettings).set({ paydayOfMonth: b.paydayOfMonth, bufferMinor: b.bufferMinor, onboarded: true, updatedAt: new Date() }).where(eq(schema.userSettings.userId, u.id));
     for (const a of b.accounts) await createAccount(u.id, a);
-    if (b.loadDemoData) await loadDemoData(u.id);
+    if (b.loadDemoData) {
+      await loadDemoData(u.id);
+      await loadHabitDemo(u.id);
+    }
     return c.json({ ok: true });
   })
 
@@ -80,6 +84,7 @@ export const coreRoutes = new Hono<AppEnv>()
         .map((u) => ({ id: `due-${u.id}`, kind: "bill_due" as const, params: { label: u.label, dueDate: u.dueDate, isToday: u.dueDate === o.today }, amountMinor: u.amountMinor, href: "/finance/subscriptions" })),
       ...(o.needsReviewCount ? [{ id: "review", kind: "review" as const, params: { count: o.needsReviewCount }, amountMinor: null, href: "/finance/transactions?review=1" }] : []),
       ...(o.safeToSpend.status === "over" ? [{ id: "over", kind: "over_budget" as const, params: {}, amountMinor: o.safeToSpend.availableMinor, href: "/finance" }] : []),
+      ...(await habitNotifications(userId)),
     ];
     return c.json(items);
   })
