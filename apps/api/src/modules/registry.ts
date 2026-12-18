@@ -1,12 +1,13 @@
 /**
- * The list of server modules. To add Habits later: build modules/habits with
- * the same ApiModule shape and add it here. Nothing else in the shell changes.
+ * The list of server modules. A new life area is one more ApiModule here;
+ * nothing else in the shell changes.
  */
 import { ToolRegistry } from "@life/ai";
 import { financeModule } from "./finance";
+import { habitsModule } from "./habits";
 import type { ApiModule, ToolContext } from "./types";
 
-export const API_MODULES: ApiModule[] = [financeModule];
+export const API_MODULES: ApiModule[] = [financeModule, habitsModule];
 
 export async function onUserCreated(userId: string): Promise<void> {
   for (const m of API_MODULES) await m.onUserCreated?.(userId);

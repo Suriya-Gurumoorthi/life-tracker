@@ -49,6 +49,10 @@ export const FINANCE_EVENT_KINDS = [
 
 export type FinanceEventKind = (typeof FINANCE_EVENT_KINDS)[number];
 
+export const HABIT_EVENT_KINDS = ["habits.habit.created", "habits.habit.updated", "habits.checkin", "habits.skip", "habits.checkin.cleared"] as const;
+
+export type HabitEventKind = (typeof HABIT_EVENT_KINDS)[number];
+
 export const MODULES: LifeModuleManifest[] = [
   {
     key: "finance",
@@ -70,7 +74,18 @@ export const MODULES: LifeModuleManifest[] = [
     assistantTools: ["finance_summary", "finance_query_transactions", "finance_spending_by_category", "finance_subscriptions", "finance_safe_to_spend", "finance_goals"],
     reminderTypes: ["finance.bill_due", "finance.subscription_renewal", "finance.card_due"],
   },
-  { key: "habits", version: "0.0.0", status: "coming_soon", nameKey: "modules.habits", icon: "flame", accent: "habit", navigation: [], eventKinds: [], assistantTools: [], reminderTypes: [] },
+  {
+    key: "habits",
+    version: "0.1.0",
+    status: "active",
+    nameKey: "modules.habits",
+    icon: "flame",
+    accent: "habit",
+    navigation: [{ href: "/habits", labelKey: "nav.habits.today", icon: "flame" }],
+    eventKinds: HABIT_EVENT_KINDS,
+    assistantTools: ["habits_today", "habits_stats"],
+    reminderTypes: ["habits.checkin_due"],
+  },
   { key: "medicines", version: "0.0.0", status: "coming_soon", nameKey: "modules.medicines", icon: "pill", accent: "meds", navigation: [], eventKinds: [], assistantTools: [], reminderTypes: [] },
   { key: "health", version: "0.0.0", status: "coming_soon", nameKey: "modules.health", icon: "heart-pulse", accent: "health", navigation: [], eventKinds: [], assistantTools: [], reminderTypes: [] },
 ];

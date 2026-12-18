@@ -2,7 +2,7 @@
 import * as D from "@radix-ui/react-dialog";
 import { MODULES } from "@life/core";
 import { Command } from "cmdk";
-import { ArrowRight, Moon, Plus, Search, Sparkles, Upload } from "lucide-react";
+import { ArrowRight, Flame, Moon, Plus, Search, Sparkles, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as React from "react";
@@ -69,6 +69,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                 <Command.Item className={item} onSelect={() => run(() => shell.openQuickAdd())}>
                   <Plus className="size-4" />
                   {t("palette.addTxn")}
+                </Command.Item>
+                <Command.Item className={item} onSelect={() => run(() => router.push("/habits"))}>
+                  <Flame className="size-4" />
+                  {t("palette.checkin")}
                 </Command.Item>
                 <Command.Item className={item} onSelect={() => run(() => router.push("/finance/import"))}>
                   <Upload className="size-4" />

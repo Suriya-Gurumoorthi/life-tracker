@@ -1,16 +1,19 @@
 "use client";
 import { todayIn } from "@life/core";
 import * as D from "@radix-ui/react-dialog";
+import { parseHabitQuickAdd } from "@life/core/habits";
 import { CalendarDays, CornerDownLeft, Landmark, LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { toast } from "sonner";
-import { CategoryIcon } from "@/components/icon";
+import { useHabitCheckin } from "@/components/habits/use-checkin";
+import { HABIT_COLORS } from "@/components/habits/style";
+import { CategoryIcon, Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/misc";
 import { errorMessage } from "@/lib/api";
 import { money, relativeDay } from "@/lib/format";
-import { previewQuickAdd, useCategories, useDeleteTransaction, useQuickAdd, type QuickAddResponse } from "@/lib/queries";
+import { previewQuickAdd, useCategories, useDeleteTransaction, useHabits, useQuickAdd, type QuickAddResponse } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useShell } from "./shell-context";
 
@@ -30,6 +33,21 @@ export function QuickAddDialog({ open, initialText, onOpenChange, onDetailed }: 
   const remove = useDeleteTransaction();
   const { data: categories = [] } = useCategories();
   const today = todayIn(me.settings.timeZone);
+  const th = useTranslations("habits");
+  const { data: habitData } = useHabits();
+  const { apply: checkIn, pending: checkingIn } = useHabitCheckin();
+
+  // "water 2" or "meditated" checks in a habit instead of logging money. Money wins when the
+  // number is clearly an amount (e.g. "water bill 450") or when the text names no habit.
+  const habitMatch = React.useMemo(() => {
+    const habits = habitData?.habits.filter((h) => !h.archived && !h.paused && !h.autoSource) ?? [];
+    const m = parseHabitQuickAdd(text, habits, today);
+    if (!m) return null;
+    const habit = habits.find((h) => h.id === m.habitId)!;
+    const rupees = preview?.amountMinor ? preview.amountMinor / 100 : 0;
+    const looksLikeMoney = rupees > 0 && (habit.kind === "check" || rupees > Math.max(habit.target * 2, 20));
+    return looksLikeMoney ? null : { ...m, habit };
+  }, [text, habitData, today, preview]);
 
   React.useEffect(() => {
     if (open) {
@@ -64,7 +82,15 @@ export function QuickAddDialog({ open, initialText, onOpenChange, onDetailed }: 
 
   async function submit() {
     const q = text.trim();
-    if (!q || save.isPending) return;
+    if (!q || save.isPending || checkingIn) return;
+    if (habitMatch) {
+      const { habit, skip, amount, date } = habitMatch;
+      const current = date === today ? habit.today.value : 0;
+      const value = habit.kind === "count" ? current + amount : 1;
+      const res = await checkIn(habit, { date, ...(skip ? { skip: true } : { value }) }, { toast: true });
+      if (res) onOpenChange(false);
+      return;
+    }
     try {
       const r = await save.mutateAsync(q);
       onOpenChange(false);
@@ -127,6 +153,21 @@ export function QuickAddDialog({ open, initialText, onOpenChange, onDetailed }: 
                     ))}
                   </div>
                 </div>
+              ) : habitMatch ? (
+                <div className="animate-in">
+                  <div className="flex items-center gap-3">
+                    <span className={cn("grid size-9 place-items-center rounded-lg", HABIT_COLORS[habitMatch.habit.color].tile)}>
+                      <Icon name={habitMatch.habit.icon} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-[15px] font-medium">{habitMatch.habit.name}</p>
+                      <p className="text-[12.5px] text-text-3">
+                        {habitMatch.skip ? th("skip") : habitMatch.habit.kind === "count" ? `+${habitMatch.amount}${habitMatch.habit.unit ? ` ${habitMatch.habit.unit}` : ""}` : th("day.done")} · {relativeDay(habitMatch.date, today)}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-2.5 text-[12.5px] text-text-3">{th("quick.hint")}</p>
+                </div>
               ) : preview ? (
                 <div className="animate-in">
                   <div className="flex items-baseline justify-between gap-3">
@@ -150,8 +191,8 @@ export function QuickAddDialog({ open, initialText, onOpenChange, onDetailed }: 
                 <SlidersHorizontal />
                 {t("detailed")}
               </Button>
-              <Button type="submit" variant="accent" size="sm" disabled={!hasAmount} loading={save.isPending}>
-                {t("save")}
+              <Button type="submit" variant="accent" size="sm" disabled={!hasAmount && !habitMatch} loading={save.isPending || checkingIn}>
+                {habitMatch ? th("quick.cta") : t("save")}
                 <Kbd className="border-white/25 bg-white/15 text-white/85 dark:border-black/20 dark:bg-black/10 dark:text-black/70">
                   <CornerDownLeft className="size-3" />
                 </Kbd>

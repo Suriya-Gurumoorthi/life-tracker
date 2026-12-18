@@ -15,6 +15,13 @@
       "when": 1797524190780,
       "tag": "0001_chilly_silhouette",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797616638261,
+      "tag": "0002_habits",
+      "breakpoints": true
     }
   ]
 }

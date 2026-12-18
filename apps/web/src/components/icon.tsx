@@ -3,7 +3,7 @@
  * Only the icons we use are bundled.
  */
 import {
-  ArrowLeftRight, Banknote, Bike, Briefcase, Car, CarTaxiFront, Circle, CircleHelp, CirclePlus, Clapperboard, Coffee, CreditCard, Dumbbell, FileText, Flame,
+  ArrowLeftRight, BookOpen, Brain, CandyOff, Droplets, Footprints, Moon, PenLine, Banknote, Bike, Briefcase, Car, CarTaxiFront, Circle, CircleHelp, CirclePlus, Clapperboard, Coffee, CreditCard, Dumbbell, FileText, Flame,
   Fuel, Gauge, Gift, GraduationCap, HeartHandshake, HeartPulse, House, Landmark, Laptop, LayoutDashboard, MonitorSmartphone, Percent, PiggyBank, Pill, Plane,
   Receipt, Repeat, Settings, Sunrise, Shield, Shirt, ShoppingBag, ShoppingBasket, Smartphone, Sparkles, Stethoscope, Target, TrainFront, TrendingUp, Tv, Undo2, Upload, Users,
   Utensils, Wallet, Wifi, Wrench, Zap, type LucideIcon,
@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
-  "arrow-left-right": ArrowLeftRight, banknote: Banknote, bike: Bike, briefcase: Briefcase, car: Car, "car-taxi-front": CarTaxiFront, circle: Circle,
+  "arrow-left-right": ArrowLeftRight, "book-open": BookOpen, brain: Brain, "candy-off": CandyOff, droplets: Droplets, footprints: Footprints, moon: Moon, "pen-line": PenLine, banknote: Banknote, bike: Bike, briefcase: Briefcase, car: Car, "car-taxi-front": CarTaxiFront, circle: Circle,
   "circle-help": CircleHelp, "plus-circle": CirclePlus, clapperboard: Clapperboard, coffee: Coffee, "credit-card": CreditCard, dumbbell: Dumbbell,
   "file-text": FileText, flame: Flame, fuel: Fuel, gauge: Gauge, gift: Gift, "graduation-cap": GraduationCap, "heart-handshake": HeartHandshake,
   "heart-pulse": HeartPulse, home: House, landmark: Landmark, laptop: Laptop, "layout-dashboard": LayoutDashboard, "monitor-smartphone": MonitorSmartphone,
