@@ -1,6 +1,6 @@
 "use client";
 import { todayIn } from "@life/core";
-import { Bell, CalendarClock, CircleAlert, Tag } from "lucide-react";
+import { Bell, CalendarClock, CircleAlert, Flame, Tag } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import * as React from "react";
@@ -11,7 +11,7 @@ import { relativeDay } from "@/lib/format";
 import { useNotifications, type NotificationItem } from "@/lib/queries";
 import { useShell } from "./shell-context";
 
-const ICON = { bill_due: CalendarClock, review: Tag, over_budget: CircleAlert } as const;
+const ICON = { bill_due: CalendarClock, review: Tag, over_budget: CircleAlert, habit_due: Flame } as const;
 
 export function NotificationsButton() {
   const t = useTranslations("shell");
@@ -52,10 +52,12 @@ function NotificationRow({ n, onClick }: { n: NotificationItem; onClick: () => v
       ? t("bill_due", { label: String(n.params.label), isToday: String(n.params.isToday), when: relativeDay(String(n.params.dueDate), todayIn(me.settings.timeZone)).toLowerCase() })
       : n.kind === "review"
         ? t("review", { count: Number(n.params.count) })
-        : t("over_budget");
+        : n.kind === "habit_due"
+          ? t("habit_due", { name: String(n.params.name), time: String(n.params.time) })
+          : t("over_budget");
   return (
     <Link href={n.href} onClick={onClick} className="flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-surface-2">
-      <span className={n.kind === "over_budget" ? "mt-0.5 text-negative" : n.kind === "review" ? "mt-0.5 text-warning" : "mt-0.5 text-text-3"}>
+      <span className={n.kind === "over_budget" ? "mt-0.5 text-negative" : n.kind === "review" ? "mt-0.5 text-warning" : n.kind === "habit_due" ? "mt-0.5 text-habit" : "mt-0.5 text-text-3"}>
         <I className="size-4" />
       </span>
       <span className="flex-1 text-[13px] leading-snug">{text}</span>

@@ -133,6 +133,8 @@ function SidebarContent({ me, pathname }: { me: MeDTO; pathname: string }) {
   const t = useTranslations();
   const finance = MODULES.find((m) => m.key === "finance")!;
   const soon = MODULES.filter((m) => m.status === "coming_soon");
+  const live = MODULES.filter((m) => m.status === "active" && m.key !== "finance");
+  const dot: Record<string, string> = { habit: "bg-habit", meds: "bg-meds", health: "bg-health", money: "bg-money", journal: "bg-text-3" };
   return (
     <>
       <div className="flex h-14 items-center px-4">
@@ -156,6 +158,20 @@ function SidebarContent({ me, pathname }: { me: MeDTO; pathname: string }) {
             ))}
           </div>
         </div>
+        {live.map((m) => (
+          <div key={m.key}>
+            <p className="mb-1.5 flex items-center gap-2 px-2.5 text-[11.5px] font-medium uppercase tracking-[0.06em] text-text-3">
+              <span className={cn("size-1.5 rounded-full", dot[m.accent] ?? "bg-text-3")} />
+              {t(m.nameKey)}
+            </p>
+            <div className="space-y-0.5">
+              {m.navigation.map((n) => (
+                <NavLink key={n.href} href={n.href} icon={n.icon} label={t(n.labelKey)} active={isActive(pathname, n.href)} />
+              ))}
+            </div>
+          </div>
+        ))}
+        {soon.length > 0 && (
         <div>
           <p className="mb-1.5 px-2.5 text-[11.5px] font-medium uppercase tracking-[0.06em] text-text-3">{t("shell.lifeAreas")}</p>
           <div className="space-y-0.5">
@@ -172,6 +188,7 @@ function SidebarContent({ me, pathname }: { me: MeDTO; pathname: string }) {
             ))}
           </div>
         </div>
+        )}
       </nav>
       <div className="space-y-1 border-t border-border p-3">
         <NavLink href="/settings" icon="settings" label={t("nav.settings")} active={isActive(pathname, "/settings")} />
@@ -284,6 +301,7 @@ function MobileTabBar({ pathname, onAdd, onMore }: { pathname: string; onAdd: ()
   const tabs = [
     { href: "/today", icon: Sunrise, label: t("today") },
     { href: "/finance", icon: null, iconName: "wallet", label: t("finance.overview") },
+    { href: "/habits", icon: null, iconName: "flame", label: t("habits.today") },
   ];
   const right = [{ href: "/assistant", icon: Sparkles, label: t("assistant") }];
   const item = (active: boolean) => cn("flex flex-1 flex-col items-center justify-center gap-0.5 pt-1.5 text-[10.5px] font-medium", active ? "text-text" : "text-text-3");
@@ -293,7 +311,7 @@ function MobileTabBar({ pathname, onAdd, onMore }: { pathname: string; onAdd: ()
         const active = tab.href === "/finance" ? pathname.startsWith("/finance") : isActive(pathname, tab.href);
         return (
           <Link key={tab.href} href={tab.href} className={item(active)} aria-current={active ? "page" : undefined}>
-            {tab.icon ? <tab.icon className={cn("size-[22px]", active && "text-money")} /> : <Icon name={tab.iconName} className={cn("size-[22px]", active && "text-money")} />}
+            {tab.icon ? <tab.icon className={cn("size-[22px]", active && "text-money")} /> : <Icon name={tab.iconName} className={cn("size-[22px]", active && (tab.href === "/habits" ? "text-habit" : "text-money"))} />}
             {tab.href === "/finance" ? tm("finance") : tab.label}
           </Link>
         );

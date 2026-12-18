@@ -4,6 +4,7 @@ import { ArrowRight, Plus, Sparkles, Tag } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import { HabitsTodayCard } from "@/components/habits/today-card";
 import { UpcomingList } from "@/components/finance/overview-parts";
 import { SafeToSpendHero } from "@/components/finance/safe-to-spend";
 import { TransactionRow } from "@/components/finance/transaction-row";
@@ -14,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Kbd, Skeleton } from "@/components/ui/misc";
 import { longDate, money, relativeDay } from "@/lib/format";
-import { useLookups, useOverview } from "@/lib/queries";
+import { useHabits, useLookups, useOverview } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 const ACCENT = { money: "bg-money-soft text-money-strong", habit: "bg-habit-soft text-habit", meds: "bg-meds-soft text-meds", health: "bg-health-soft text-health", journal: "bg-surface-2 text-text-2" } as const;
@@ -26,6 +27,7 @@ export function TodayView() {
   const shell = useShell();
   const { data: o, isLoading } = useOverview();
   const { category, account } = useLookups();
+  const { data: habits } = useHabits();
   const [hour, setHour] = React.useState<number | null>(null);
   React.useEffect(() => setHour(new Date().getHours()), []);
 
@@ -85,6 +87,8 @@ export function TodayView() {
             </Link>
           )}
 
+          <HabitsTodayCard />
+
           <Card>
             <CardHeader title={t("comingUp")} />
             <CardBody>
@@ -114,7 +118,7 @@ export function TodayView() {
                       <Icon name={m.icon} className="size-[18px]" />
                     </span>
                     <p className="mt-3 text-[14px] font-medium">{tAll(m.nameKey)}</p>
-                    <p className="text-[12px] text-text-3">{soon ? tAll("modules.comingSoon") : money(o.safeToSpend.safeTodayMinor) + " safe today"}</p>
+                    <p className="text-[12px] text-text-3">{soon ? tAll("modules.comingSoon") : m.key === "habits" ? (habits?.summary.due ? tAll("habits.summary", habits.summary) : tAll("habits.summaryNone")) : money(o.safeToSpend.safeTodayMinor) + " safe today"}</p>
                   </Link>
                 );
               })}

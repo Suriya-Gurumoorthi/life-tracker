@@ -18,6 +18,7 @@ import type {
   TransactionDTO,
   TransactionPage,
 } from "@life/core/finance";
+import type { CheckinRequest, CheckinResult, HabitCreate, HabitDetailDTO, HabitDTO, HabitsTodayDTO, HabitUpdate } from "@life/core/habits";
 import { del, get, patch, post, put } from "./api";
 
 export const keys = {
@@ -66,7 +67,7 @@ export const useDemoState = () => useQuery({ queryKey: keys.demo, queryFn: () =>
 
 export interface NotificationItem {
   id: string;
-  kind: "bill_due" | "review" | "over_budget";
+  kind: "bill_due" | "review" | "over_budget" | "habit_due";
   params: Record<string, string | number | boolean>;
   amountMinor: number | null;
   href: string;
@@ -245,4 +246,68 @@ export function useLookups() {
     category: new Map(categories.map((c) => [c.id, c])),
     account: new Map(accounts.map((a) => [a.id, a])),
   };
+}
+
+// ── Habits ────────────────────────────────────────────────────────────────
+
+export const habitKeys = {
+  all: ["habits"] as const,
+  list: (archived: boolean) => ["habits", "list", archived] as const,
+  detail: (id: string) => ["habits", "detail", id] as const,
+};
+
+/** After any habit change, refresh lists, details and the reminder bell. */
+export function useInvalidateHabits() {
+  const qc = useQueryClient();
+  return () => Promise.all([qc.invalidateQueries({ queryKey: habitKeys.all }), qc.invalidateQueries({ queryKey: keys.notifications })]);
+}
+
+export const useHabits = (archived = false) => useQuery({ queryKey: habitKeys.list(archived), queryFn: () => get<HabitsTodayDTO>(`/habits${archived ? "?archived=1" : ""}`) });
+export const useHabit = (id: string) => useQuery({ queryKey: habitKeys.detail(id), queryFn: () => get<HabitDetailDTO>(`/habits/${id}`) });
+
+/**
+ * One-tap check-in. Updates the list optimistically so ticks feel instant,
+ * then reconciles with the server's answer.
+ */
+export function useCheckin() {
+  const qc = useQueryClient();
+  const invalidate = useInvalidateHabits();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string } & CheckinRequest) => post<CheckinResult>(`/habits/${id}/checkin`, body),
+    onSuccess: (res) => {
+      qc.setQueriesData<HabitsTodayDTO>({ queryKey: ["habits", "list"] }, (old) => {
+        if (!old) return old;
+        const habits = old.habits.map((h) => (h.id === res.habit.id ? res.habit : h));
+        const live = habits.filter((h) => !h.archived && !h.paused && h.today.dueToday);
+        return { ...old, habits, summary: { due: live.length, done: live.filter((h) => h.today.state === "done").length } };
+      });
+      return invalidate();
+    },
+  });
+}
+
+export function useSaveHabit() {
+  const invalidate = useInvalidateHabits();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id?: string } & (HabitCreate | HabitUpdate)) => (id ? patch<HabitDTO>(`/habits/${id}`, body) : post<HabitDTO>("/habits", body)),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useHabitAction() {
+  const invalidate = useInvalidateHabits();
+  return useMutation({
+    mutationFn: ({ id, action }: { id: string; action: "pause" | "resume" | "delete" }) => (action === "delete" ? del(`/habits/${id}`) : post<HabitDTO>(`/habits/${id}/${action}`)),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useReorderHabits() {
+  const invalidate = useInvalidateHabits();
+  return useMutation({ mutationFn: (ids: string[]) => put("/habits/reorder", { ids }), onSuccess: () => invalidate() });
+}
+
+export function useHabitDemo() {
+  const invalidate = useInvalidateHabits();
+  return useMutation({ mutationFn: (load: boolean) => (load ? post("/habits/demo") : del("/habits/demo")), onSuccess: () => invalidate() });
 }

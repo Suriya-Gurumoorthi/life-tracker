@@ -21,6 +21,9 @@
       "goals": "Goals",
       "subscriptions": "Bills & subscriptions",
       "import": "Import statement"
+    },
+    "habits": {
+      "today": "Habits"
     }
   },
   "shell": {
@@ -41,7 +44,8 @@
   "notifications": {
     "bill_due": "{label} due {isToday, select, true {today} other {{when}}}",
     "review": "{count, plural, one {# transaction needs} other {# transactions need}} a category",
-    "over_budget": "You're past safe-to-spend for this pay cycle"
+    "over_budget": "You're past safe-to-spend for this pay cycle",
+    "habit_due": "{name} is still open today (reminder {time})"
   },
   "palette": {
     "placeholder": "Type a command, page or transaction…",
@@ -52,7 +56,9 @@
     "ask": "Ask the assistant",
     "toggleTheme": "Switch theme",
     "searchTxns": "Search transactions for “{q}”",
-    "empty": "Nothing matches."
+    "empty": "Nothing matches.",
+    "checkin": "Check in to a habit",
+    "newHabit": "New habit"
   },
   "quickAdd": {
     "title": "Add transaction",
@@ -433,5 +439,131 @@
     "aiLog": "Recent AI calls",
     "aiLogEmpty": "No AI calls yet.",
     "dayOfMonth": "Day {day} of each month"
+  },
+  "habits": {
+    "title": "Habits",
+    "today": "Today",
+    "summary": "{done} of {due} done today",
+    "summaryNone": "Nothing due today",
+    "allDone": "All done today. Nice.",
+    "add": "New habit",
+    "edit": "Edit habit",
+    "name": "Name",
+    "namePlaceholder": "e.g. Stretch for 10 minutes",
+    "kind": "How do you track it?",
+    "kindCheck": "Done / not done",
+    "kindCount": "A number",
+    "target": "Daily target",
+    "unit": "Unit",
+    "unitPlaceholder": "glasses",
+    "schedule": "How often",
+    "scheduleDaily": "Every day",
+    "scheduleDays": "Certain days",
+    "scheduleWeekly": "Times a week",
+    "timesPerWeek": "Times per week",
+    "reminder": "Reminder",
+    "reminderHint": "Shows in the bell once this time has passed and it's still open.",
+    "color": "Colour",
+    "icon": "Icon",
+    "templates": "Start from a template",
+    "orCustom": "or make your own",
+    "autoNote": "Ticks itself from your transactions: a day with no spending counts as done.",
+    "dayShort": {
+      "1": "M",
+      "2": "T",
+      "3": "W",
+      "4": "T",
+      "5": "F",
+      "6": "S",
+      "7": "S"
+    },
+    "dayLong": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "every": "Every day",
+    "onDays": "{days}",
+    "perWeek": "{n} times a week",
+    "streakDay": "{n, plural, one {# day} other {# days}}",
+    "streakWeek": "{n, plural, one {# week} other {# weeks}}",
+    "streak": "Streak",
+    "best": "Best {value}",
+    "weekProgress": "{done} of {target} this week",
+    "markDone": "Mark {name} done",
+    "markUndone": "Mark {name} not done",
+    "increase": "Add one",
+    "decrease": "Remove one",
+    "progress": "{value} of {target}{unit}",
+    "skip": "Rest day",
+    "skipHint": "A rest day never breaks your streak.",
+    "unskip": "Remove rest day",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "pausedHint": "Paused. Missed days won't count against you.",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "archived": "Archived",
+    "showArchived": "Show archived",
+    "hideArchived": "Hide archived",
+    "delete": "Delete habit",
+    "deleteConfirm": "Delete “{name}” and all its history? This can't be undone.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "empty": "Build habits that stick",
+    "emptyBody": "Pick a template or make your own. Check in with one tap and watch your streaks grow, with rest days and pauses so one slip never wipes you out.",
+    "sample": "Explore with sample habits",
+    "removeSample": "Remove sample habits",
+    "checkedIn": "{name} done",
+    "checkedInCount": "{name}: {value}",
+    "skipped": "{name}: rest day",
+    "cleared": "{name} cleared",
+    "undone": "Undone",
+    "saved": "Habit saved",
+    "detail": {
+      "back": "All habits",
+      "last90": "Last 90 days",
+      "rate7": "7 days",
+      "rate30": "30 days",
+      "rate90": "90 days",
+      "completion": "Completion",
+      "total": "Total check-ins",
+      "current": "Current streak",
+      "best": "Best streak",
+      "today": "Today",
+      "history": "History",
+      "noData": "Not enough days yet",
+      "backfill": "Tap a day to fix it",
+      "clear": "Clear this day"
+    },
+    "day": {
+      "done": "Done",
+      "partial": "Partly done",
+      "skipped": "Rest day",
+      "missed": "Missed",
+      "pending": "Open",
+      "off": "Not scheduled",
+      "paused": "Paused",
+      "future": "Upcoming",
+      "before": "Before you started"
+    },
+    "card": {
+      "title": "Habits",
+      "open": "Open habits",
+      "none": "Start tracking a habit",
+      "stillOpen": "{count, plural, one {# habit} other {# habits}} still open"
+    },
+    "quick": {
+      "logged": "Logged {name}",
+      "hint": "Looks like a habit: press Enter to check it in.",
+      "cta": "Check in"
+    },
+    "notToday": "Not today",
+    "weekdays": "Weekdays"
   }
 }
