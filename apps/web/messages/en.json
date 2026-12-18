@@ -125,7 +125,38 @@
     "haveAccount": "Already have an account?",
     "createOne": "Create an account",
     "signInLink": "Sign in",
-    "privacy": "Your data is yours. Export or delete it any time."
+    "privacy": "Your data is yours. Export or delete it any time.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "strength": {
+      "1": "Too short",
+      "2": "Good",
+      "3": "Strong"
+    },
+    "strengthLabel": "Password strength",
+    "googleUnavailable": "Google sign-in isn't set up on this server yet.",
+    "googleRedirecting": "Opening Google…",
+    "signingIn": "Signing in…",
+    "creating": "Creating your account…",
+    "namePlaceholder": "Asha Rao",
+    "errors": {
+      "USER_ALREADY_EXISTS": "An account with this email already exists.",
+      "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account with this email already exists.",
+      "INVALID_EMAIL_OR_PASSWORD": "That email and password don't match.",
+      "INVALID_EMAIL": "That doesn't look like a valid email address.",
+      "INVALID_PASSWORD": "That password isn't right.",
+      "PASSWORD_TOO_SHORT": "Use at least 8 characters for your password.",
+      "generic": "Something went wrong. Please try again.",
+      "network": "Couldn't reach the server. Check your connection and try again."
+    },
+    "oauthErrors": {
+      "access_denied": "Google sign-in was cancelled. You can try again or use your email.",
+      "account_not_linked": "An account with this email already exists. Sign in with your password instead.",
+      "email_not_found": "Google didn't share an email address, so we couldn't sign you in.",
+      "generic": "Google sign-in didn't work. Please try again or use your email."
+    },
+    "existingAccount": "Sign in instead",
+    "noAccountForEmail": "Create an account"
   },
   "onboarding": {
     "step": "Step {n} of {total}",
@@ -159,7 +190,113 @@
       "loan": "Loan",
       "investment": "Investment",
       "asset": "Other asset"
-    }
+    },
+    "skip": "Skip for now",
+    "yourSetup": "Your setup",
+    "focusTitle": "What should Life Tracker help you with?",
+    "focusBody": "Pick as many as you like. We'll set up the right screens first and hide the rest of the noise.",
+    "focus": {
+      "safe_to_spend": {
+        "t": "Know what's safe to spend",
+        "b": "One number for today, after bills and savings."
+      },
+      "stop_overspending": {
+        "t": "Stop overspending",
+        "b": "Budgets and pace that warn you early."
+      },
+      "save_goal": {
+        "t": "Save for something",
+        "b": "A trip, a gadget, an emergency fund."
+      },
+      "bills": {
+        "t": "Track bills & subscriptions",
+        "b": "Never be surprised by a renewal."
+      },
+      "debt": {
+        "t": "Pay off cards & loans",
+        "b": "See what you owe and when it's due."
+      },
+      "net_worth": {
+        "t": "See my net worth",
+        "b": "Everything you own and owe in one place."
+      }
+    },
+    "incomeTitle": "How do you earn?",
+    "incomeBody": "This sets your pay cycle. Budgets, pace and safe-to-spend all run payday to payday.",
+    "incomeType": {
+      "salaried": "Salaried",
+      "freelance": "Freelance",
+      "business": "Business",
+      "student": "Student / allowance",
+      "other": "Something else"
+    },
+    "incomeTypeLabel": "I'm",
+    "paydayVariable": "Day money usually arrives",
+    "paydayVariableHint": "Irregular income? Pick the day you'd like your month to start.",
+    "incomeVariable": "Typical monthly income",
+    "incomeVariableHint": "A rough average is fine.",
+    "costsTitle": "What's already spoken for?",
+    "costsBody": "Rent and EMIs come out whether you spend or not. Knowing them keeps safe-to-spend honest.",
+    "fixedCosts": "Rent, EMIs and other fixed costs each month",
+    "fixedCostsHint": "Optional. A rough total is enough.",
+    "bufferTitle": "Safety buffer",
+    "bufferPresets": "Quick picks",
+    "bufferOneMonth": "1 month of fixed costs",
+    "goalTitle": "Is there something you're saving for?",
+    "goalBody": "Safe-to-spend sets this money aside before it tells you what's free. You can skip this.",
+    "goalName": "What is it?",
+    "goalTarget": "How much do you need?",
+    "goalMonthly": "Set aside each month",
+    "goalMonthlyHint": "We'll subtract this from your monthly spending plan.",
+    "goalDate": "By when? (optional)",
+    "goalPresets": {
+      "shield": "Emergency fund",
+      "plane": "Trip",
+      "laptop": "Gadget",
+      "home": "Home",
+      "car": "Vehicle",
+      "graduation-cap": "Education",
+      "gift": "Celebration",
+      "target": "Something else"
+    },
+    "logTitle": "How will you add your spending?",
+    "logBody": "We'll point you to the right place when you finish. You can always do both.",
+    "log": {
+      "quick": {
+        "t": "Type it as it happens",
+        "b": "“450 swiggy dinner”. Quick add understands it."
+      },
+      "import": {
+        "t": "Import bank statements",
+        "b": "Upload a CSV or Excel from your bank to catch up in minutes."
+      },
+      "both": {
+        "t": "A bit of both",
+        "b": "Import to start, then quick add day to day."
+      }
+    },
+    "accountsQuick": "Tap to add",
+    "accountsBankName": "Bank name (optional)",
+    "preview": {
+      "cycle": "Pay cycle",
+      "payday": "Paid on the {day}",
+      "nextPayday": "Next payday in {n, plural, one {# day} other {# days}}",
+      "daily": "Roughly free to spend per day",
+      "dailyHint": "Income − fixed costs − savings, over 30 days. Your real number uses your balances.",
+      "needIncome": "Add your income to see an estimate.",
+      "buffer": "Buffer kept aside",
+      "goal": "Saving for {name}",
+      "accounts": "{n, plural, =0 {No accounts yet} one {# account} other {# accounts}}",
+      "plan": "Monthly spending plan",
+      "planHint": "Created as your overall budget.",
+      "onHand": "Money on hand"
+    },
+    "balancePlaceholder": "Today's balance",
+    "balanceWarnTitle": "Add today's balance to see a real safe-to-spend",
+    "balanceWarnBody": "Safe-to-spend starts from the money you have right now. Without a balance in at least one bank, cash or wallet account it will show ₹0 or a negative number.",
+    "balanceWarnAgain": "No balance yet. Continue anyway?",
+    "balanceOk": "{amount} on hand across your bank, cash and wallets.",
+    "continueAnyway": "Continue anyway"
   },
   "today": {
     "greetingMorning": "Good morning, {name}",

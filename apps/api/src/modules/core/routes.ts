@@ -8,6 +8,8 @@ import { db, schema } from "../../lib/db";
 import { body, parse } from "../../lib/http";
 import { getSettings, userClock } from "../../lib/settings";
 import { createAccount } from "../finance/accounts";
+import { upsertBudget } from "../finance/budgets";
+import { createGoal } from "../finance/goals";
 import { loadDemoData } from "../finance/demo";
 import { getOverview } from "../finance/overview";
 import { habitNotifications, loadHabitDemo } from "../habits";
@@ -24,7 +26,7 @@ export const coreRoutes = new Hono<AppEnv>()
       name: u.name,
       email: u.email,
       image: u.image ?? null,
-      settings: { paydayOfMonth: s.paydayOfMonth, bufferMinor: s.bufferMinor, timeZone: s.timeZone, locale: s.locale, currency: s.currency, onboarded: s.onboarded },
+      settings: { paydayOfMonth: s.paydayOfMonth, bufferMinor: s.bufferMinor, timeZone: s.timeZone, locale: s.locale, currency: s.currency, onboarded: s.onboarded, profile: s.profile },
       ai: { provider: ai.providerName, configured: ai.configured },
     };
     return c.json(me);
@@ -52,13 +54,27 @@ export const coreRoutes = new Hono<AppEnv>()
     const u = c.get("user");
     const b = await body(c, onboardingComplete);
     await getSettings(u.id);
-    await db.update(schema.userSettings).set({ paydayOfMonth: b.paydayOfMonth, bufferMinor: b.bufferMinor, onboarded: true, updatedAt: new Date() }).where(eq(schema.userSettings.userId, u.id));
+    const profile = {
+      incomeType: b.incomeType,
+      monthlyIncomeMinor: b.monthlyIncomeMinor,
+      fixedCostsMinor: b.fixedCostsMinor,
+      focus: b.focus,
+      logStyle: b.logStyle,
+    };
+    await db.update(schema.userSettings).set({ paydayOfMonth: b.paydayOfMonth, bufferMinor: b.bufferMinor, profile, onboarded: true, updatedAt: new Date() }).where(eq(schema.userSettings.userId, u.id));
     for (const a of b.accounts) await createAccount(u.id, a);
     if (b.loadDemoData) {
       await loadDemoData(u.id);
       await loadHabitDemo(u.id);
+    } else {
+      if (b.goal) await createGoal(u.id, b.goal);
+      // A first spending plan: income minus what they want to save each month.
+      if (b.monthlyIncomeMinor) {
+        const plan = b.monthlyIncomeMinor - (b.goal?.monthlyContributionMinor ?? 0);
+        if (plan > 0) await upsertBudget(u.id, null, plan);
+      }
     }
-    return c.json({ ok: true });
+    return c.json({ ok: true, next: !b.loadDemoData && b.logStyle === "import" ? "/finance/import" : "/today" });
   })
 
   // Today: the cross-module home. Finance is the only module for now.

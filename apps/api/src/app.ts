@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import { auth } from "./auth";
+import { googleEnabled } from "./env";
 import { HttpError } from "./lib/http";
 import { coreRoutes } from "./modules/core/routes";
 import { API_MODULES } from "./modules/registry";
@@ -13,6 +14,9 @@ app.use("*", logger());
 app.use("*", secureHeaders());
 
 app.get("/api/health", (c) => c.json({ ok: true }));
+
+// Public: lets the sign-in screens know which login methods this server has configured.
+app.get("/api/auth-config", (c) => c.json({ google: googleEnabled }));
 
 // Better Auth owns everything under /api/auth.
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));

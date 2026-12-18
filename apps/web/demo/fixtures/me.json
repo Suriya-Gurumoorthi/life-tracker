@@ -1,1 +1,1 @@
-{"id":"fmyDbv1D2IZVaKJ6rpeZpqqiWDcaWkKh","name":"Suriya","email":"demo1796494094@example.com","image":null,"settings":{"paydayOfMonth":1,"bufferMinor":500000,"timeZone":"Asia/Kolkata","locale":"en-IN","currency":"INR","onboarded":true},"ai":{"provider":"atlara","configured":false}}
+{"id":"fmyDbv1D2IZVaKJ6rpeZpqqiWDcaWkKh","name":"Suriya","email":"demo1796494094@example.com","image":null,"settings":{"paydayOfMonth":1,"bufferMinor":500000,"timeZone":"Asia/Kolkata","locale":"en-IN","currency":"INR","onboarded":true,"profile":{}},"ai":{"provider":"atlara","configured":false}}

@@ -15,6 +15,8 @@ export const userSettings = pgTable("user_settings", {
   locale: text("locale").notNull().default("en-IN"),
   currency: text("currency").notNull().default("INR"),
   onboarded: boolean("onboarded").notNull().default(false),
+  /** Answers from onboarding (income, focus areas, ...). Free-form so new questions need no migration. */
+  profile: jsonb("profile").$type<Record<string, unknown>>().notNull().default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
