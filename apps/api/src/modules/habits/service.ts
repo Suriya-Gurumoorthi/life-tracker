@@ -6,19 +6,17 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { addDays } from "@life/core";
 import {
-  completionRate,
-  computeStreak,
-  dayState,
-  isDueToday,
-  recentDays,
-  totalDone,
-  weekProgress,
+  habitStats,
+  ruleOf as metaRule,
+  toHabitDTO,
+  toHabitDetail,
   type CheckinRecord,
   type CheckinRequest,
   type CheckinResult,
   type HabitCreate,
   type HabitDetailDTO,
   type HabitDTO,
+  type HabitMeta,
   type HabitRule,
   type HabitStatsDTO,
   type HabitsTodayDTO,
@@ -40,9 +38,13 @@ export type HabitRow = typeof H.$inferSelect;
 /** How far back a check-in can be logged. */
 const MAX_BACKFILL_DAYS = 120;
 
-export function ruleOf(h: HabitRow): HabitRule {
-  return { kind: h.kind, target: h.target, scheduleType: h.scheduleType, days: h.days, timesPerWeek: h.timesPerWeek, startDate: h.startDate };
-}
+export const ruleOf = (h: HabitRow): HabitRule => metaRule(h);
+
+/** The part of a row the DTO builders need (timestamps and demo flag stay server-side). */
+const metaOf = (h: HabitRow): HabitMeta => ({
+  id: h.id, name: h.name, icon: h.icon, color: h.color, kind: h.kind, target: h.target, unit: h.unit, scheduleType: h.scheduleType, days: h.days,
+  timesPerWeek: h.timesPerWeek, reminderTime: h.reminderTime, autoSource: h.autoSource, startDate: h.startDate, archived: h.archived, sort: h.sort,
+});
 
 interface Loaded {
   habit: HabitRow;
@@ -94,32 +96,7 @@ async function load(userId: string, today: string, opts: { ids?: string[]; inclu
   );
 }
 
-export function toDTO({ habit, rule, checkins, pauses }: Loaded, today: string): HabitDTO {
-  const streak = computeStreak(rule, checkins, pauses, today);
-  return {
-    id: habit.id,
-    name: habit.name,
-    icon: habit.icon,
-    color: habit.color,
-    kind: habit.kind,
-    target: habit.target,
-    unit: habit.unit,
-    scheduleType: habit.scheduleType,
-    days: habit.days,
-    timesPerWeek: habit.timesPerWeek,
-    reminderTime: habit.reminderTime,
-    autoSource: habit.autoSource,
-    startDate: habit.startDate,
-    archived: habit.archived,
-    paused: pauses.some((p) => p.to === null),
-    sort: habit.sort,
-    today: { state: dayState(rule, checkins, pauses, today, today), value: checkins.get(today)?.value ?? 0, dueToday: isDueToday(rule, checkins, pauses, today) },
-    streak,
-    week: recentDays(rule, checkins, pauses, today, 7),
-    weekProgress: rule.scheduleType === "weekly" ? weekProgress(rule, checkins, pauses, today) : null,
-    rate30: completionRate(rule, checkins, pauses, today, 30),
-  };
-}
+const toDTO = ({ habit, checkins, pauses }: Loaded, today: string): HabitDTO => toHabitDTO(metaOf(habit), checkins, pauses, today);
 
 export async function listHabits(userId: string, includeArchived = false): Promise<HabitsTodayDTO> {
   const { today } = await userClock(userId);
@@ -148,12 +125,7 @@ export async function getHabit(userId: string, id: string): Promise<HabitDTO> {
 
 export async function getHabitDetail(userId: string, id: string): Promise<HabitDetailDTO> {
   const { l, today } = await loadOne(userId, id);
-  const dto = toDTO(l, today);
-  return {
-    habit: dto,
-    days: recentDays(l.rule, l.checkins, l.pauses, today, 91),
-    stats: statsOf(l, today),
-  };
+  return toHabitDetail(metaOf(l.habit), l.checkins, l.pauses, today);
 }
 
 /** Every habit with its consistency stats, for the assistant. */
@@ -163,15 +135,7 @@ export async function allHabitStats(userId: string): Promise<{ today: string; it
   return { today, items: loaded.map((l) => ({ habit: toDTO(l, today), stats: statsOf(l, today) })) };
 }
 
-function statsOf(l: Loaded, today: string): HabitStatsDTO {
-  return {
-    rate7: completionRate(l.rule, l.checkins, l.pauses, today, 7),
-    rate30: completionRate(l.rule, l.checkins, l.pauses, today, 30),
-    rate90: completionRate(l.rule, l.checkins, l.pauses, today, 90),
-    totalDone: totalDone(l.rule, l.checkins, today),
-    streak: computeStreak(l.rule, l.checkins, l.pauses, today),
-  };
-}
+const statsOf = (l: Loaded, today: string): HabitStatsDTO => habitStats(metaOf(l.habit), l.checkins, l.pauses, today);
 
 export async function createHabit(userId: string, input: HabitCreate): Promise<HabitDTO> {
   const { today } = await userClock(userId);
